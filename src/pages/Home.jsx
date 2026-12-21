@@ -296,13 +296,14 @@ const Home = () => {
                 </motion.div>
 
                 <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-                  <a
-                    href="/contact"
+                  
+                  <Link
+                    to="/contact"
                     aria-label="Get In Touch"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-medium backdrop-blur-md ring-1 ring-white/5 transition-all"
                   >
                     Get In Touch
-                  </a>
+                  </Link>
                 </motion.div>
               </div>
 
