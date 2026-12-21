@@ -1,74 +1,125 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { Link } from "react-router-dom";
+import {
+  FaGithub,
+  FaExternalLinkAlt,
+  FaArrowRight,
+  FaCode,
+} from "react-icons/fa";
 
 const ProjectCard = ({ project }) => {
-  const placeholderImage =
-    "https://via.placeholder.com/400x250.png?text=Project+Image";
+  const prefersReducedMotion = useReducedMotion();
+
+  const hasValidLiveLink = project.link && project.link !== "#";
+  const hasSourceCode = Boolean(project.source_code);
+  const visibleTech = project.tech?.slice(0, 4) || [];
+  const extraTechCount = (project.tech?.length || 0) - visibleTech.length;
 
   return (
     <motion.div
-      whileHover={{ scale: 1.05 }}
-      transition={{ duration: 0.3 }}
-      className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-6 flex flex-col justify-between transform transition hover:shadow-2xl duration-300 ease-in-out"
+      whileHover={prefersReducedMotion ? {} : { y: -4 }}
+      transition={{ type: "spring", stiffness: 200, damping: 20 }}
+      className="group relative flex flex-col justify-between h-full rounded-2xl bg-white/[0.03] border border-white/10 p-4 backdrop-blur-md hover:border-purple-500/50 hover:bg-white/[0.06] transition-all duration-300 will-change-transform"
     >
-      {/* Project Image */}
-      <motion.img
-        src={project.architecture_diagram || placeholderImage}
-        alt={project.title}
-        onError={(e) => (e.target.src = placeholderImage)}
-        className="w-full h-48 object-cover rounded-xl mb-4 border border-gray-200 dark:border-gray-700"
-        whileHover={{ scale: 1.02 }}
-        transition={{ duration: 0.4 }}
-      />
+      <div>
+        {/* Image / Architecture Preview */}
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gradient-to-br from-purple-900/40 via-[#12121a] to-cyan-900/30 border border-white/10 mb-4">
+          {project.architecture_diagram ? (
+            <img
+              src={project.architecture_diagram}
+              alt={project.title}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center text-gray-500 gap-2">
+              <FaCode className="text-3xl text-purple-400/60" />
+              <span className="text-xs font-mono text-gray-500">
+                Architecture Preview
+              </span>
+            </div>
+          )}
 
-      {/* Project Title */}
-      <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3 bg-clip-text text-transparent bg-gradient-to-r from-purple-600 via-pink-500 to-red-500">
-        {project.title}
-      </h3>
+          {/* Bottom Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-transparent opacity-70 pointer-events-none" />
+        </div>
 
-      {/* Project Description */}
-      <p className="text-gray-700 dark:text-gray-300 mb-4 leading-relaxed line-clamp-3">
-        {project.description}
-      </p>
+        {/* Title */}
+        <h3 className="text-lg font-bold text-white mb-2 group-hover:text-purple-300 transition-colors">
+          {project.title}
+        </h3>
 
-      {/* Technologies */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {project.tech.map((tech, idx) => (
-          <span
-            key={idx}
-            className="bg-gradient-to-r from-purple-200 via-pink-200 to-red-200 dark:from-purple-800 dark:via-pink-800 dark:to-red-800 text-purple-800 dark:text-purple-200 px-3 py-1 rounded-full text-sm font-medium hover:scale-105 transition-transform"
-          >
-            {tech}
-          </span>
-        ))}
+        {/* Description */}
+        <p className="text-gray-400 text-sm leading-relaxed line-clamp-3 mb-4">
+          {project.description}
+        </p>
+
+        {/* Tech Pills */}
+        <div className="flex flex-wrap gap-1.5 mb-5">
+          {visibleTech.map((tech, idx) => (
+            <span
+              key={idx}
+              className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 group-hover:border-purple-500/20 transition-colors"
+            >
+              {tech}
+            </span>
+          ))}
+
+          {extraTechCount > 0 && (
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300">
+              +{extraTechCount}
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Buttons */}
-      <div className="flex flex-wrap gap-3">
-        {/* View Project Button */}
-        {project.link && (
+      {/* Action Footer */}
+      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        {/* Internal Details Link */}
+        <Link
+          to={`/projects/${project.id}`}
+          onClick={(e) => e.stopPropagation()}
+          className="flex-1 min-w-[100px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600/90 hover:bg-purple-500 text-white text-xs font-semibold shadow-md shadow-purple-600/20 transition-colors"
+        >
+          Details
+          <FaArrowRight className="text-[10px]" />
+        </Link>
+
+        {/* Live Demo */}
+        {hasValidLiveLink && (
           <motion.a
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex-1 text-center bg-gradient-to-r from-purple-600 via-pink-500 to-red-500 text-white px-5 py-2 rounded-lg shadow-lg transition transform hover:-translate-y-1 hover:shadow-xl font-semibold"
+            onClick={(e) => e.stopPropagation()}
+            whileHover={prefersReducedMotion ? {} : { scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            aria-label={`Open live demo for ${project.title}`}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 text-xs font-medium transition-colors"
           >
-            View Project
+            <FaExternalLinkAlt className="text-[10px]" />
+            Live
           </motion.a>
         )}
 
-        {/* View Source Code Button */}
-        {project.source_code && (
+        {/* Source Code */}
+        {hasSourceCode && (
           <motion.a
             href={project.source_code}
             target="_blank"
             rel="noopener noreferrer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex-1 text-center bg-gray-900 dark:bg-gray-800 text-white px-5 py-2 rounded-lg shadow-lg transition transform hover:-translate-y-1 hover:shadow-xl font-semibold"
+            onClick={(e) => e.stopPropagation()}
+            whileHover={prefersReducedMotion ? {} : { scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            aria-label={`View source code for ${project.title}`}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 text-xs font-medium transition-colors"
           >
-            View Source Code
+            <FaGithub className="text-xs" />
+            Code
           </motion.a>
         )}
       </div>

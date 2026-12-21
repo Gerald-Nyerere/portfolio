@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   FaLaptopCode,
@@ -8,80 +8,115 @@ import {
   FaDatabase,
   FaTools,
   FaCloud,
+  FaPlus,
+  FaArrowRight,
 } from "react-icons/fa";
 
-const FAQItem = ({ question, answer }) => {
-  const [open, setOpen] = useState(false);
-
+/* ================= FAQ ITEM ================= */
+const FAQItem = ({ question, answer, isOpen, onToggle }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
       viewport={{ once: true }}
-      className="bg-gray-800 border border-gray-700 rounded-xl p-5 cursor-pointer"
-      onClick={() => setOpen(!open)}
+      transition={{ duration: 0.35 }}
+      className={`rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+        isOpen
+          ? "bg-white/[0.06] border-purple-500/40"
+          : "bg-white/[0.03] border-white/10 hover:border-white/20"
+      }`}
     >
-      <div className="flex justify-between items-center">
-        <h3 className="text-white text-lg font-semibold">{question}</h3>
-        <span className="text-purple-400 text-2xl">{open ? "-" : "+"}</span>
-      </div>
-
-      <motion.div
-        initial={{ height: 0, opacity: 0 }}
-        animate={open ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        className="overflow-hidden mt-3"
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        className="w-full flex justify-between items-center gap-4 p-5 text-left focus:outline-none"
       >
-        <p className="text-gray-300 text-sm leading-relaxed">{answer}</p>
-      </motion.div>
+        <h3 className="text-white text-base md:text-lg font-semibold">
+          {question}
+        </h3>
+
+        <motion.span
+          animate={{ rotate: isOpen ? 45 : 0 }}
+          transition={{ duration: 0.25 }}
+          className="shrink-0 w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-purple-400"
+        >
+          <FaPlus className="text-xs" />
+        </motion.span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <p className="px-5 pb-5 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-3">
+              {answer}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };
 
-const Services = () => {
+/* ================= SERVICES ================= */
+const Services = ({ embedded = false }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const [openFaq, setOpenFaq] = useState(0); // first open by default
+
   const services = [
     {
       id: 1,
+      number: "01",
       title: "Frontend Development",
       description:
         "Building responsive, interactive, and visually appealing interfaces using React, Tailwind CSS, and modern JavaScript.",
-      icon: <FaLaptopCode className="text-blue-400 w-12 h-12" />,
+      icon: <FaLaptopCode className="w-7 h-7 text-cyan-400" />,
     },
     {
       id: 2,
+      number: "02",
       title: "Backend Development",
       description:
         "Developing robust, scalable server-side applications using Django, Node.js, and RESTful APIs.",
-      icon: <FaServer className="text-green-400 w-12 h-12" />,
+      icon: <FaServer className="w-7 h-7 text-emerald-400" />,
     },
     {
       id: 3,
+      number: "03",
       title: "Database Design",
       description:
         "Designing optimized and secure database architectures using MySQL, PostgreSQL, and MongoDB.",
-      icon: <FaDatabase className="text-yellow-400 w-12 h-12" />,
+      icon: <FaDatabase className="w-7 h-7 text-indigo-400" />,
     },
     {
       id: 4,
-      title: "Mobile-Friendly Design",
+      number: "04",
+      title: "Responsive & Mobile-Friendly UI",
       description:
-        "Creating fully responsive layouts that adapt perfectly across mobile, tablet, and desktop devices.",
-      icon: <FaMobileAlt className="text-pink-400 w-12 h-12" />,
+        "Creating fully responsive layouts that adapt seamlessly across mobile, tablet, and desktop devices.",
+      icon: <FaMobileAlt className="w-7 h-7 text-pink-400" />,
     },
     {
       id: 5,
+      number: "05",
       title: "Maintenance & Debugging",
       description:
         "Troubleshooting performance issues, fixing bugs, and ensuring smooth and reliable application performance.",
-      icon: <FaTools className="text-purple-400 w-12 h-12" />,
+      icon: <FaTools className="w-7 h-7 text-purple-400" />,
     },
     {
       id: 6,
+      number: "06",
       title: "Cloud Deployment",
       description:
-        "Deploying applications to cloud platforms like Render, Vercel, Netlify, and AWS.",
-      icon: <FaCloud className="text-cyan-400 w-12 h-12" />,
+        "Deploying applications to cloud platforms like Render, Vercel, Netlify, and AWS with secure configurations.",
+      icon: <FaCloud className="w-7 h-7 text-orange-400" />,
     },
   ];
 
@@ -104,139 +139,188 @@ const Services = () => {
     },
     {
       q: "How do we start working together?",
-      a: "Simply visit the contact page and send your project details. I’ll reply within 24 hours.",
+      a: "Simply visit the contact page and send your project details. I'll reply within 24 hours.",
     },
   ];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.08, delayChildren: 0.1 },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { type: "spring", stiffness: 110, damping: 18 },
+    },
+  };
+
   return (
-    <div className="min-h-screen w-full bg-gray-900 relative overflow-hidden py-16">
-      {/* Animated Background Circles */}
-      <motion.div
-        className="absolute top-[-60px] left-[-60px] w-72 h-72 bg-purple-600 rounded-full opacity-30"
-        animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.4, 0.2] }}
-        transition={{ duration: 8, repeat: Infinity }}
-      />
-      <motion.div
-        className="absolute bottom-[-60px] right-[-60px] w-72 h-72 bg-green-500 rounded-full opacity-30"
-        animate={{ scale: [1, 1.1, 1], opacity: [0.2, 0.4, 0.2] }}
-        transition={{ duration: 8, repeat: Infinity }}
-      />
+    <section
+      id="services"
+      className="relative w-full text-white py-24 overflow-hidden selection:bg-purple-500 selection:text-white"
+    >
+      {/* Local Ambient Background (standalone mode only) */}
+      {!embedded && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/25 via-[#07070c] to-black" />
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? {}
+                : { x: [0, 60, -30, 0], y: [0, -40, 30, 0], scale: [1, 1.15, 0.95, 1] }
+            }
+            transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-48 -left-48 w-[32rem] h-[32rem] rounded-full bg-purple-600/20 blur-[140px]"
+          />
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? {}
+                : { x: [0, -50, 40, 0], y: [0, 60, -30, 0], scale: [1, 1.15, 1.05, 1] }
+            }
+            transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute bottom-[-10rem] -right-48 w-[32rem] h-[32rem] rounded-full bg-cyan-500/15 blur-[150px]"
+          />
+        </div>
+      )}
 
-      <div className="max-w-6xl mx-auto px-6 py-12 relative z-10">
-        {/* Heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-5xl font-bold text-white text-center md:text-left mb-8 border-b border-gray-700 pb-4"
-        >
-          My Services
-        </motion.h2>
-
-        <motion.p
+      <div className="max-w-6xl mx-auto px-6 relative z-10">
+        {/* Header */}
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-gray-300 text-lg md:text-xl mb-12 leading-relaxed text-center md:text-left"
+          transition={{ duration: 0.6 }}
+          className="mb-14"
         >
-          I provide a wide range of development services that help bring ideas to
-          life — from frontend UI designs to backend systems, databases,
-          deployment, and long-term maintenance.
-        </motion.p>
+          <p className="text-xs uppercase tracking-widest text-purple-400 font-semibold mb-2">
+            What I Do
+          </p>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            Services & Solutions
+          </h2>
+          <p className="text-gray-400 text-base md:text-lg max-w-2xl leading-relaxed">
+            I provide end-to-end development services that bring ideas to life — from
+            frontend interfaces to backend systems, databases, cloud deployment, and
+            long-term maintenance.
+          </p>
+        </motion.div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
-          {services.map((service, index) => (
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          {services.map((service) => (
             <motion.div
               key={service.id}
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 4px 20px rgba(128,0,255,0.2)",
-              }}
-              className="bg-gray-800 rounded-2xl shadow-lg p-8 flex flex-col items-center border border-gray-700 hover:border-purple-500 transition-all duration-300"
+              variants={itemVariants}
+              whileHover={prefersReducedMotion ? {} : { y: -6 }}
+              className="group relative rounded-2xl bg-white/[0.03] border border-white/10 p-6 backdrop-blur-md hover:border-purple-500/50 hover:bg-white/[0.06] transition-all duration-300 will-change-transform"
             >
-              <div className="mb-4">{service.icon}</div>
+              {/* Corner Index */}
+              <span className="absolute top-5 right-5 text-xs font-mono text-gray-600 group-hover:text-purple-400 transition-colors">
+                {service.number}
+              </span>
 
-              <h3 className="text-xl font-semibold text-white text-center mb-2">
+              {/* Icon */}
+              <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                {service.icon}
+              </div>
+
+              <h3 className="text-lg font-semibold text-white mb-2">
                 {service.title}
               </h3>
 
-              <p className="text-gray-400 text-center text-sm leading-relaxed">
+              <p className="text-gray-400 text-sm leading-relaxed">
                 {service.description}
               </p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
-        {/* Hire Me CTA */}
+        {/* CTA Banner */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="mt-20 text-center"
+          transition={{ duration: 0.6 }}
+          className="mt-20 rounded-3xl bg-gradient-to-b from-white/10 to-white/[0.02] p-[1px] shadow-2xl"
         >
-          <h2 className="text-4xl font-bold text-white mb-4">
-            Interested in Working Together?
-          </h2>
+          <div className="rounded-3xl bg-[#0c0c14]/90 p-8 md:p-12 text-center backdrop-blur-xl relative overflow-hidden">
+            <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-48 bg-purple-600/20 blur-3xl" />
 
-          <p className="text-gray-300 max-w-2xl mx-auto text-lg mb-8">
-            Whether it's a full-stack project, backend system, or a modern web
-            app, I'm ready to help bring your ideas to life with clean,
-            scalable, and high-quality code.
-          </p>
+            <h3 className="relative text-2xl md:text-3xl font-bold text-white mb-3">
+              Interested in Working Together?
+            </h3>
+            <p className="relative text-gray-400 max-w-xl mx-auto text-sm md:text-base mb-8">
+              Whether it&apos;s a full-stack project, backend system, or a modern web app,
+              I&apos;m ready to help bring your ideas to life with clean, scalable code.
+            </p>
 
-          <motion.a
-            href="/contact"
-            whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.94 }}
-            className="inline-block px-10 py-4 rounded-full text-xl font-semibold
-               bg-gradient-to-r from-purple-500 via-pink-500 to-red-500
-               text-white shadow-lg shadow-purple-500/30
-               hover:shadow-purple-500/50 transition-all duration-300"
-          >
-            Hire Me
-          </motion.a>
+            <div className="relative flex flex-wrap items-center justify-center gap-4">
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  to="/contact"
+                  className="group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold px-7 py-3.5 rounded-xl shadow-lg shadow-purple-600/25 transition-all"
+                >
+                  Hire Me
+                  <FaArrowRight className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </motion.div>
+
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  to="/projects"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 font-medium backdrop-blur-md transition-all"
+                >
+                  View Projects
+                </Link>
+              </motion.div>
+            </div>
+          </div>
         </motion.div>
 
         {/* FAQ Section */}
         <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-28 max-w-3xl mx-auto px-6"
+          transition={{ duration: 0.6 }}
+          className="mt-24 max-w-3xl mx-auto"
         >
-          <h2 className="text-4xl font-bold text-white text-center mb-8">
-            Frequently Asked Questions
-          </h2>
+          <div className="text-center mb-10">
+            <p className="text-xs uppercase tracking-widest text-purple-400 font-semibold mb-2">
+              FAQ
+            </p>
+            <h3 className="text-2xl md:text-3xl font-bold text-white">
+              Frequently Asked Questions
+            </h3>
+          </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {faqs.map((faq, index) => (
-              <FAQItem key={index} question={faq.q} answer={faq.a} />
+              <FAQItem
+                key={index}
+                question={faq.q}
+                answer={faq.a}
+                isOpen={openFaq === index}
+                onToggle={() => setOpenFaq(openFaq === index ? -1 : index)}
+              />
             ))}
           </div>
         </motion.div>
       </div>
-
-      {/* Floating Hire Me Button */}
-      <motion.div
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed bottom-8 right-8 z-50 px-6 py-4 rounded-full text-lg font-semibold
-                   bg-gradient-to-r from-purple-500 via-pink-500 to-red-500
-                   text-white shadow-lg shadow-purple-500/40
-                   hover:shadow-purple-500/60 transition-all duration-300"
-      >
-        <Link to="/contact" className="block w-full text-center">Hire Me</Link>
-      </motion.div>
-    </div>
+    </section>
   );
 };
 

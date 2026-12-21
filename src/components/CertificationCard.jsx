@@ -1,29 +1,49 @@
-import React from "react";
+import { FaAward, FaCalendarAlt } from "react-icons/fa";
 
 const CertificationCard = ({ cert }) => {
-  return (
-    <div className="flex flex-col items-center text-center">
-      {/* Certificate Image */}
-      {cert.image && (
-        <a href={cert.image} target="_blank" rel="noopener noreferrer">
-          <img 
-            src={cert.image}
-            alt={cert.title}
-            className="w-full h-48 object-cover rounded-lg mb-4 shadow-md border border-gray-700 hover:border-purple-500 transition-all duration-300 hover:shadow-purple-500/20 cursor-pointer"
-            loading="lazy"
-          />
-        </a>
-      )}
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "";
+    return new Date(dateStr).toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    });
+  };
 
-      {/* Certificate Details */}
-      <h3 className="text-xl font-semibold text-white mb-1">{cert.title}</h3>
-      <p className="text-gray-400">{cert.issuer}</p>
-      <p className="text-sm text-gray-500 mt-1">
-        {new Date(cert.date).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-        })}
-      </p>
+  return (
+    <div className="rounded-xl overflow-hidden">
+      {/* Image Preview */}
+      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-white/5 border border-white/10">
+        <img
+          src={cert.image}
+          alt={cert.title}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-transparent opacity-70" />
+      </div>
+
+      {/* Meta */}
+      <div className="p-4">
+        <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-purple-300 font-semibold mb-1.5">
+          <FaAward className="text-purple-400" />
+          {cert.issuer}
+        </div>
+
+        <h3 className="text-white font-semibold text-base leading-snug mb-2">
+          {cert.title}
+        </h3>
+
+        <div className="flex items-center justify-between text-xs text-gray-400">
+          <span className="flex items-center gap-1.5">
+            <FaCalendarAlt className="text-gray-500" />
+            {formatDate(cert.date)}
+          </span>
+          <span className="text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity font-medium">
+            View →
+          </span>
+        </div>
+      </div>
     </div>
   );
 };
