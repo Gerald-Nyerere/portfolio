@@ -168,10 +168,7 @@ const Projects = ({ embedded = false }) => {
           transition={{ duration: 0.6 }}
           className="mb-10"
         >
-          <p className="text-xs uppercase tracking-widest text-purple-400 font-semibold mb-2">
-            Portfolio
-          </p>
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-white">
             My Projects
           </h2>
           <p className="text-gray-400 text-base md:text-lg max-w-2xl leading-relaxed">

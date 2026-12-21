@@ -104,9 +104,6 @@ const Contact = () => {
           transition={{ duration: 0.6 }}
           className="text-center md:text-left mb-12"
         >
-          <p className="text-xs uppercase tracking-widest text-purple-400 font-semibold mb-2">
-            Contact
-          </p>
           <h2 className="text-3xl md:text-4xl font-bold text-white">
             Let&apos;s Build Something Great
           </h2>

@@ -199,9 +199,6 @@ const Services = ({ embedded = false }) => {
           transition={{ duration: 0.6 }}
           className="mb-14"
         >
-          <p className="text-xs uppercase tracking-widest text-purple-400 font-semibold mb-2">
-            What I Do
-          </p>
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Services & Solutions
           </h2>
